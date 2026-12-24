@@ -77,12 +77,19 @@ object AutoCorrectionEngine {
     }
 
     fun splitGluedWords(text: String): String {
-        // Ví dụ: đangở -> đang ở (chữ thường liền sau nguyên âm có dấu không nằm trong âm tiết chuẩn)
-        return text.replace(Regex("([aáàảãạăắằẳẵặâấầẩẫậeéèẻẽẹêếềểễệiíìỉĩịoóòỏõọôốồổỗộơớờởỡợuúùủũụưứừửữựyýỳỷỹỵ])(ở|ờ|ỡ|ử|ữ|đ)([a-zA-Zàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]*)")) { m ->
+        // Chỉ tách khi có ít nhất 2 ký tự ở vế trái (tránh tách nhầm âm tiết đơn như "giữ", "cửi", "nữ"...)
+        // và vế phải có phần đuôi hoặc là từ riêng biệt dính liền sau dấu cách/cụm từ dài.
+        return text.replace(
+            Regex("([a-zA-ZàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôốồổỗộơớờởỡợuúùủũụưứừửữựyýỳỷỹđĐ]{2,})(ở|ờ|ỡ|ử|đ)([a-zA-ZàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôốồổỗộơớờởỡợuúùủũụưứừửữựyýỳỷỹđĐ]+)")
+        ) { m ->
             val left = m.groupValues[1]
             val rightStart = m.groupValues[2]
             val rest = m.groupValues[3]
-            if (left.lowercase() in setOf("a", "e", "i", "o", "u", "y") && rightStart == "đ") {
+            val lowerLeft = left.lowercase()
+            // Không tách các từ/âm tiết tiếng Việt hợp lệ có 'gi'/'qu' + 'ữ'
+            if (lowerLeft in setOf("gi", "qu", "ng", "ngh", "ch", "tr", "th", "ph", "kh", "nh") && rightStart == "ữ") {
+                m.value
+            } else if (lowerLeft.lastOrNull() in setOf('a', 'e', 'i', 'o', 'u', 'y') && rightStart == "đ") {
                 m.value
             } else {
                 "$left $rightStart$rest"
