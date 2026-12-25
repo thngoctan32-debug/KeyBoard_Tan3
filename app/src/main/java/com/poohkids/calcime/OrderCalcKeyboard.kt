@@ -668,11 +668,11 @@ private fun ActionKeyBox(
     val flashScope = rememberCoroutineScope()
     val effectiveBg by animateColorAsState(
         targetValue = when {
-            previewOption != null -> Color(0xFF263238)
-            flashActive || isPressed -> Color(0xFFDDE3EA)
+            previewOption != null -> Color(0xFF546E7A)
+            flashActive || isPressed -> Color(0xFFE8EEF5)
             else -> bg
         },
-        animationSpec = tween(durationMillis = 55),
+        animationSpec = tween(durationMillis = 35),
         label = "key_flash"
     )
 
@@ -689,7 +689,7 @@ private fun ActionKeyBox(
                         val primaryOption = longPressMap[label.lowercase()]?.firstOrNull()
                         val job = if (primaryOption != null) {
                             flashScope.launch {
-                                delay(600L)
+                                delay(420L)
                                 previewOption = primaryOption
                             }
                         } else null
@@ -725,8 +725,8 @@ private fun ActionKeyBox(
                     modifier = Modifier
                         .size(width = 48.dp, height = 52.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(Color(0xFF263238))
-                        .border(1.5.dp, Color(0xFFEF6C00), RoundedCornerShape(10.dp)),
+                        .background(Color(0xFF455A64).copy(alpha = 0.90f))
+                        .border(1.dp, Color(0xFFFFA726), RoundedCornerShape(10.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(

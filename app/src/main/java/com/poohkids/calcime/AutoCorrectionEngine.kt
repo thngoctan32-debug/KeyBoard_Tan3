@@ -66,28 +66,32 @@ object AutoCorrectionEngine {
             "oẻ" to "ỏe", "Oẻ" to "Ỏe", "OẺ" to "ỎE",
             "oẽ" to "õe", "Oẽ" to "Õe", "OẼ" to "ÕE",
             "oẹ" to "ọe", "Oẹ" to "Ọe", "OẸ" to "ỌE",
-            "uỳ" to "tùy".drop(1), "uý" to "túy".drop(1), "uỷ" to "tủy".drop(1), "uỹ" to "tũy".drop(1), "uỵ" to "tụy".drop(1),
             "uỳ" to "ùy", "uý" to "úy", "uỷ" to "ủy", "uỹ" to "ũy", "uỵ" to "ụy",
             "Uỳ" to "Ùy", "Uý" to "Úy", "Uỷ" to "Ủy", "Uỹ" to "Ũy", "Uỵ" to "Ụy"
         )
+        val letterTrail = "a-zA-ZàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôốồổỗộơớờởỡợùúụủũưứừửữựỳýỵỷỹđĐ"
         for ((oldV, newV) in pairs) {
-            out = out.replace(oldV, newV)
+            // Chỉ áp dụng quy tắc bỏ dấu kiểu mới cho âm tiết mở (không có phụ âm cuối).
+            // Giữ nguyên các từ có phụ âm cuối như "toàn", "hoạt", "loại", "ngoài", "hoài"...
+            val regex = Regex(Regex.escape(oldV) + "(?![" + letterTrail + "])")
+            out = out.replace(regex, newV)
         }
         return out
     }
 
     fun splitGluedWords(text: String): String {
-        // Chỉ tách khi có ít nhất 2 ký tự ở vế trái (tránh tách nhầm âm tiết đơn như "giữ", "cửi", "nữ"...)
-        // và vế phải có phần đuôi hoặc là từ riêng biệt dính liền sau dấu cách/cụm từ dài.
+        // Chỉ tách khi có dấu cách/từ ghép rõ ràng; không tách bên trong âm tiết tiếng Việt (trường, hoạt, giữ...)
         return text.replace(
-            Regex("([a-zA-ZàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôốồổỗộơớờởỡợuúùủũụưứừửữựyýỳỷỹđĐ]{2,})(ở|ờ|ỡ|ử|đ)([a-zA-ZàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôốồổỗộơớờởỡợuúùủũụưứừửữựyýỳỷỹđĐ]+)")
+            Regex("([a-zA-ZàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôốồổỗộơớờởỡợuúùủũụưứừửữựyýỳỷỹđĐ]{3,})(ở|ờ|ỡ|ử|đ)([a-zA-ZàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôốồổỗộơớờởỡợuúùủũụưứừửữựyýỳỷỹđĐ]{2,})")
         ) { m ->
             val left = m.groupValues[1]
             val rightStart = m.groupValues[2]
             val rest = m.groupValues[3]
             val lowerLeft = left.lowercase()
-            // Không tách các từ/âm tiết tiếng Việt hợp lệ có 'gi'/'qu' + 'ữ'
-            if (lowerLeft in setOf("gi", "qu", "ng", "ngh", "ch", "tr", "th", "ph", "kh", "nh") && rightStart == "ữ") {
+            val lowerRight = (rightStart + rest).lowercase()
+            val vietVowels = setOf('a','á','à','ả','ã','ạ','ă','ắ','ằ','ẳ','ẵ','ặ','â','ấ','ầ','ẩ','ẫ','ậ','e','é','è','ẻ','ẽ','ẹ','ê','ế','ề','ể','ễ','ệ','i','í','ì','ỉ','ĩ','ị','o','ó','ò','ỏ','õ','ọ','ô','ố','ồ','ổ','ỗ','ộ','ơ','ớ','ờ','ở','ỡ','ợ','u','ú','ù','ủ','ũ','ụ','ư','ứ','ừ','ử','ữ','ự','y','ý','ỳ','ỷ','ỹ','ỵ')
+            // Nếu vế trái kết thúc bằng phụ âm đầu/cụm nguyên âm đôi của tiếng Việt thì giữ nguyên
+            if (lowerLeft.lastOrNull() !in vietVowels || lowerRight.firstOrNull() in vietVowels && lowerLeft.endsWith("ư")) {
                 m.value
             } else if (lowerLeft.lastOrNull() in setOf('a', 'e', 'i', 'o', 'u', 'y') && rightStart == "đ") {
                 m.value

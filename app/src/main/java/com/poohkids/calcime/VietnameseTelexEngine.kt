@@ -32,7 +32,7 @@ object VietnameseTelexEngine {
         "check", "chat", "call", "text", "link", "app", "web", "code", "load", "sync",
         "free", "vip", "combo", "set", "box", "mini", "max", "pro", "plus", "lite",
         "zalo", "facebook", "tiktok", "shopee", "taobao", "wechat", "alipay", "order",
-        "hello", "hi", "hey", "thanks", "thank", "please", "sorry", "yes", "no", "why",
+        "hello", "hi", "hey", "thanks", "thank", "please", "sorry", "yes", "why",
         "what", "when", "where", "who", "how", "good", "bad", "nice", "great", "price",
         "cost", "total", "item", "items", "stock", "ready", "send", "sent", "tracking",
         "refund", "return", "discount", "coupon", "weight", "color", "colour", "model",
